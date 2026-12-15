@@ -87,7 +87,7 @@ const DoctorCases: React.FC = () => {
     const loadPatients = async () => {
       try {
         const res = await axios.get<ConnectedPatient[]>(
-          '/api/doctor/my-patients/',
+          '/doctor/my-patients/',
           { headers: authHeaders }
         );
         setPatients(Array.isArray(res.data) ? res.data : []);
@@ -103,7 +103,7 @@ const DoctorCases: React.FC = () => {
     setLoading(true);
     try {
       const res = await axios.get<PatientCase[]>(
-        `/api/doctor/patient/${patientUniqueId}/cases/`,
+        `/doctor/patient/${patientUniqueId}/cases/`,
         { headers: authHeaders }
       );
       const incoming = Array.isArray(res.data) ? res.data : [];
@@ -126,11 +126,11 @@ const DoctorCases: React.FC = () => {
     try {
       const [timelineRes, tasksRes] = await Promise.all([
         axios.get<CaseTimelineEvent[]>(
-          `/api/doctor/patient-cases/${caseId}/timeline/`,
+          `/doctor/patient-cases/${caseId}/timeline/`,
           { headers: authHeaders }
         ),
         axios.get<FollowUpTask[]>(
-          `/api/doctor/patient-cases/${caseId}/followups/`,
+          `/doctor/patient-cases/${caseId}/followups/`,
           { headers: authHeaders }
         ),
       ]);
@@ -174,13 +174,13 @@ const DoctorCases: React.FC = () => {
     try {
       if (editingCaseId) {
         await axios.patch(
-          `/api/doctor/patient-cases/${editingCaseId}/`,
+          `/doctor/patient-cases/${editingCaseId}/`,
           form,
           { headers: authHeaders }
         );
       } else {
         await axios.post(
-          '/api/doctor/patient-cases/',
+          '/doctor/patient-cases/',
           { ...form, patient_unique_id: selectedPatientId },
           { headers: authHeaders }
         );
@@ -200,7 +200,7 @@ const DoctorCases: React.FC = () => {
 
     try {
       await axios.post(
-        `/api/doctor/patient-cases/${activeCaseId}/followups/`,
+        `/doctor/patient-cases/${activeCaseId}/followups/`,
         followupForm,
         { headers: authHeaders }
       );
@@ -215,7 +215,7 @@ const DoctorCases: React.FC = () => {
     if (!token || !activeCaseId) return;
     try {
       await axios.patch(
-        `/api/doctor/followups/${taskId}/`,
+        `/doctor/followups/${taskId}/`,
         { status: 'completed' },
         { headers: authHeaders }
       );

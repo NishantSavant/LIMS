@@ -45,7 +45,7 @@ const PatientViewReports: React.FC = () => {
     const fetchReports = async () => {
       setLoading(true);
       try {
-        const res = await axios.get('/api/patient/lab-reports/', {
+        const res = await axios.get('/patient/lab-reports/', {
 
           headers: { Authorization: `Bearer ${authToken}` },
         });

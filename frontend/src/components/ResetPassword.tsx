@@ -19,7 +19,7 @@ const ResetPassword: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await axios.post('/api/password-reset/confirm/', { uid, token, password });
+      await axios.post('/password-reset/confirm/', { uid, token, password });
       setMessage('Your password has been reset. You can now log in.');
     } catch (requestError: any) {
       setError(requestError.response?.data?.detail || 'This reset link is invalid or has expired.');

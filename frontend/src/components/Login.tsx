@@ -16,7 +16,7 @@ const Login: React.FC = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const tokenResponse = await axios.post('/api/token/', {
+      const tokenResponse = await axios.post('/token/', {
         username: email,
         password,
       });
@@ -26,7 +26,7 @@ const Login: React.FC = () => {
 
       axios.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
 
-      const userResponse = await axios.get('/api/users/me/');
+      const userResponse = await axios.get('/users/me/');
       const realRole = userResponse.data.role as UserRole;
       signIn(accessToken, refreshToken, realRole);
       navigate(dashboardPathForRole(realRole), { replace: true });

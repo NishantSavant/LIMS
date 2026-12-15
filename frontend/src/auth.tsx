@@ -43,7 +43,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       axios.defaults.headers.common.Authorization = `Bearer ${storedToken}`;
       try {
-        const response = await axios.get('/api/users/me/');
+        const response = await axios.get('/users/me/');
         const storedRole = response.data.role as UserRole;
         localStorage.setItem('role', storedRole);
         setRole(storedRole);

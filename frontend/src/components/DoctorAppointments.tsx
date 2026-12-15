@@ -51,13 +51,13 @@ const DoctorAppointments: React.FC = () => {
     if (!token) return;
     try {
       const [pendingRes, upcomingRes, pastRes] = await Promise.all([
-        axios.get('/api/doctor/pending-requests/', {
+        axios.get('/doctor/pending-requests/', {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        axios.get('/api/doctor/appointments/upcoming/', {
+        axios.get('/doctor/appointments/upcoming/', {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        axios.get('/api/doctor/appointments/past/', {
+        axios.get('/doctor/appointments/past/', {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ]);
@@ -75,7 +75,7 @@ const DoctorAppointments: React.FC = () => {
     if (!token) return;
     setLoading(true);
     try {
-      await axios.post(`/api/doctor/appointments/${appointmentId}/approve/`, {}, {
+      await axios.post(`/doctor/appointments/${appointmentId}/approve/`, {}, {
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchAppointments();
@@ -91,7 +91,7 @@ const DoctorAppointments: React.FC = () => {
     if (!token) return;
     setLoading(true);
     try {
-      await axios.post(`/api/doctor/appointment/${appointmentId}/reject/`, {}, {
+      await axios.post(`/doctor/appointment/${appointmentId}/reject/`, {}, {
         headers: { Authorization: `Bearer ${token}` },
       });
       fetchAppointments();
@@ -320,7 +320,7 @@ const DoctorAppointments: React.FC = () => {
                                           if (!token) throw new Error('No token');
 
                                           const response = await axios.get(
-                                            `/api/doctor/patient/${appt.patient_unique_id}/`,
+                                            `/doctor/patient/${appt.patient_unique_id}/`,
                                             { headers: { Authorization: `Bearer ${token}` } }
                                           );
 

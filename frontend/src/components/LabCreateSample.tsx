@@ -38,7 +38,7 @@ const LabCreateSample: React.FC = () => {
 
     setLoadingSearch(true);
     try {
-      const res = await axios.get('/api/lab/patients/search/', {
+      const res = await axios.get('/lab/patients/search/', {
         params: { q: term },
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -64,7 +64,7 @@ const LabCreateSample: React.FC = () => {
 
     try {
       const res = await axios.post(
-        '/api/lab/create-sample/',
+        '/lab/create-sample/',
         {
           patient_id: selectedPatient.id,
           sample_type: sampleType,

@@ -34,7 +34,7 @@ const PatientSettings: React.FC = () => {
     }
 
     axios
-      .get<PatientProfile>('/api/patient/profile/', {
+      .get<PatientProfile>('/patient/profile/', {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -62,7 +62,7 @@ const PatientSettings: React.FC = () => {
     if (!token) return;
     setSaving(true);
 
-   axios.put('/api/patient/profile/', form, {
+   axios.put('/patient/profile/', form, {
   headers: { Authorization: `Bearer ${token}` },
 });
 

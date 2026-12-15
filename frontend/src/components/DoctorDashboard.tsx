@@ -78,14 +78,14 @@ const DoctorDashboard: React.FC = () => {
     const loadAll = async () => {
       try {
         const [userRes, profileRes, pendingRes, reportsRes, patientsRes, apptRes, notifRes, followupRes] = await Promise.all([
-          axios.get<DoctorUser>('/api/users/me/', { headers: authHeaders }),
-          axios.get<DoctorProfile>('/api/doctor/profile/', { headers: authHeaders }),
-          axios.get<PendingRequest[]>('/api/doctor/pending-requests/', { headers: authHeaders }),
-          axios.get<any[]>('/api/doctor/lab-reports/', { headers: authHeaders }),
-          axios.get<any[]>('/api/doctor/my-patients/', { headers: authHeaders }),
-          axios.get<DoctorAppointment[]>('/api/doctor/appointments/upcoming/', { headers: authHeaders }),
-          axios.get<NotificationItem[]>('/api/notifications/', { headers: authHeaders }),
-          axios.get<FollowupTask[]>('/api/doctor/followups/', { headers: authHeaders }),
+          axios.get<DoctorUser>('/users/me/', { headers: authHeaders }),
+          axios.get<DoctorProfile>('/doctor/profile/', { headers: authHeaders }),
+          axios.get<PendingRequest[]>('/doctor/pending-requests/', { headers: authHeaders }),
+          axios.get<any[]>('/doctor/lab-reports/', { headers: authHeaders }),
+          axios.get<any[]>('/doctor/my-patients/', { headers: authHeaders }),
+          axios.get<DoctorAppointment[]>('/doctor/appointments/upcoming/', { headers: authHeaders }),
+          axios.get<NotificationItem[]>('/notifications/', { headers: authHeaders }),
+          axios.get<FollowupTask[]>('/doctor/followups/', { headers: authHeaders }),
         ]);
 
         if (userRes.data.role !== 'doctor') {
@@ -115,19 +115,19 @@ const DoctorDashboard: React.FC = () => {
 
   const handleAcceptAppointment = async (id: number) => {
     if (!token) return;
-    await axios.post(`/api/doctor/appointments/${id}/approve/`, {}, { headers: authHeaders });
+    await axios.post(`/doctor/appointments/${id}/approve/`, {}, { headers: authHeaders });
     setPendingRequests((prev) => prev.filter((p) => p.id !== id));
   };
 
   const handleRejectAppointment = async (id: number) => {
     if (!token) return;
-    await axios.post(`/api/doctor/appointments/${id}/reject/`, {}, { headers: authHeaders });
+    await axios.post(`/doctor/appointments/${id}/reject/`, {}, { headers: authHeaders });
     setPendingRequests((prev) => prev.filter((p) => p.id !== id));
   };
 
   const markNotificationRead = async (id: number) => {
     if (!token) return;
-    await axios.post(`/api/notifications/${id}/read/`, {}, { headers: authHeaders });
+    await axios.post(`/notifications/${id}/read/`, {}, { headers: authHeaders });
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
   };
 

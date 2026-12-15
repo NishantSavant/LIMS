@@ -54,7 +54,7 @@ const LabUploadReports: React.FC = () => {
 
     setLoadingSearch(true);
     try {
-      const res = await axios.get('/api/lab/patients/search/', {
+      const res = await axios.get('/lab/patients/search/', {
         params: { q: term },
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -82,7 +82,7 @@ const LabUploadReports: React.FC = () => {
     if (!token) return;
     try {
       const res = await axios.get<CaseReportRequest[]>(
-        '/api/lab/patient/case-report-requests/',
+        '/lab/patient/case-report-requests/',
         {
           params: { patient_id: patientId },
           headers: { Authorization: `Bearer ${token}` },
@@ -126,7 +126,7 @@ const LabUploadReports: React.FC = () => {
       } else {
         payload.barcode = idOrBarcode;
       }
-      const res = await axios.post('/api/lab/scan-sample/', payload, {
+      const res = await axios.post('/lab/scan-sample/', payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const patient = res.data?.patient;
@@ -192,7 +192,7 @@ const LabUploadReports: React.FC = () => {
 
     setUploading(true);
     try {
-      const res = await axios.post('/api/lab/upload-report/', formData, {
+      const res = await axios.post('/lab/upload-report/', formData, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',

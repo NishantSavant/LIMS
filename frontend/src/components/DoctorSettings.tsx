@@ -39,7 +39,7 @@ const DoctorSettings: React.FC = () => {
     }
 
     axios
-      .get<DoctorProfile>('/api/doctor/profile/', {
+      .get<DoctorProfile>('/doctor/profile/', {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -70,7 +70,7 @@ const DoctorSettings: React.FC = () => {
     if (!token) return;
     setSaving(true);
     try {
-      await axios.put('/api/doctor/profile/', form, {
+      await axios.put('/doctor/profile/', form, {
         headers: { Authorization: `Bearer ${token}` },
       });
     } finally {

@@ -67,7 +67,7 @@ const LabAppointments: React.FC = () => {
     setLoading(true);
     try {
       const res = await axios.get<LabAppointmentRequest[]>(
-        '/api/lab/appointments/requests/',
+        '/lab/appointments/requests/',
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setRequests(Array.isArray(res.data) ? res.data : []);
@@ -101,7 +101,7 @@ const LabAppointments: React.FC = () => {
     setBusyId(id);
     try {
       await axios.post(
-        `/api/lab/appointments/${id}/approve/`,
+        `/lab/appointments/${id}/approve/`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -120,7 +120,7 @@ const LabAppointments: React.FC = () => {
     setBusyId(id);
     try {
       await axios.post(
-        `/api/lab/appointments/${id}/reject/`,
+        `/lab/appointments/${id}/reject/`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );

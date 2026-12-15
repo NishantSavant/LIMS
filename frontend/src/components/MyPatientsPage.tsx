@@ -77,10 +77,10 @@ const MyPatientsPage: React.FC<MyPatientsPageProps> = ({ stats = { patients: 0, 
     const token = localStorage.getItem('token');
     if (token) {
       Promise.all([
-        axios.get('/api/doctor/my-patients/', {
+        axios.get('/doctor/my-patients/', {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get('/api/doctor/link-requests/', {
+        axios.get('/doctor/link-requests/', {
           headers: { Authorization: `Bearer ${token}` }
         }),
       ])
@@ -99,16 +99,16 @@ const MyPatientsPage: React.FC<MyPatientsPageProps> = ({ stats = { patients: 0, 
     setLinkActionLoadingId(linkId);
     try {
       await axios.put(
-        `/api/doctor/patient-request/${linkId}/${action}/`,
+        `/doctor/patient-request/${linkId}/${action}/`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       const [patientsRes, requestsRes] = await Promise.all([
-        axios.get('/api/doctor/my-patients/', {
+        axios.get('/doctor/my-patients/', {
           headers: { Authorization: `Bearer ${token}` }
         }),
-        axios.get('/api/doctor/link-requests/', {
+        axios.get('/doctor/link-requests/', {
           headers: { Authorization: `Bearer ${token}` }
         }),
       ]);
@@ -135,7 +135,7 @@ const MyPatientsPage: React.FC<MyPatientsPageProps> = ({ stats = { patients: 0, 
 
     try {
       const res = await axios.get(
-        `/api/doctor/patient/${encodeURIComponent(patientUniqueId)}/history/`,
+        `/doctor/patient/${encodeURIComponent(patientUniqueId)}/history/`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setSelectedPatientProfile(res.data?.patient || null);
@@ -158,7 +158,7 @@ const MyPatientsPage: React.FC<MyPatientsPageProps> = ({ stats = { patients: 0, 
     setSelectedPatientProfile(null);
     try {
       const res = await axios.get(
-        `/api/doctor/patient/${encodeURIComponent(patientUniqueId)}/profile/`,
+        `/doctor/patient/${encodeURIComponent(patientUniqueId)}/profile/`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setSelectedPatientProfile(res.data || null);
@@ -176,7 +176,7 @@ const MyPatientsPage: React.FC<MyPatientsPageProps> = ({ stats = { patients: 0, 
     setShowToPatientLoadingId(reportId);
     try {
       const res = await axios.post(
-        `/api/doctor/lab-reports/${reportId}/show-to-patient/`,
+        `/doctor/lab-reports/${reportId}/show-to-patient/`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );

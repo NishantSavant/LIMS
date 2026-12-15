@@ -118,14 +118,14 @@ const PatientDashboard: React.FC = () => {
     const loadAll = async () => {
       try {
         const [userRes, profileRes, statsRes, doctorApptRes, labApptRes, caseRes, followupRes, notifRes] = await Promise.all([
-          axios.get<MeUser>('/api/users/me/', { headers: authHeaders }),
-          axios.get<PatientProfile>('/api/patient/profile/', { headers: authHeaders }),
-          axios.get('/api/patient/stats/', { headers: authHeaders }),
-          axios.get<DoctorAppointment[]>('/api/patient/appointment-requests/', { headers: authHeaders }),
-          axios.get<LabAppointment[]>('/api/patient/lab-requests/', { headers: authHeaders }),
-          axios.get<PatientCase[]>('/api/patient/cases/', { headers: authHeaders }),
-          axios.get<FollowupTask[]>('/api/patient/followups/', { headers: authHeaders }),
-          axios.get<NotificationItem[]>('/api/notifications/', { headers: authHeaders }),
+          axios.get<MeUser>('/users/me/', { headers: authHeaders }),
+          axios.get<PatientProfile>('/patient/profile/', { headers: authHeaders }),
+          axios.get('/patient/stats/', { headers: authHeaders }),
+          axios.get<DoctorAppointment[]>('/patient/appointment-requests/', { headers: authHeaders }),
+          axios.get<LabAppointment[]>('/patient/lab-requests/', { headers: authHeaders }),
+          axios.get<PatientCase[]>('/patient/cases/', { headers: authHeaders }),
+          axios.get<FollowupTask[]>('/patient/followups/', { headers: authHeaders }),
+          axios.get<NotificationItem[]>('/notifications/', { headers: authHeaders }),
         ]);
 
         if (userRes.data.role !== 'patient') {
@@ -162,7 +162,7 @@ const PatientDashboard: React.FC = () => {
         setNotifications(Array.isArray(notifRes.data) ? notifRes.data : []);
 
         const timelineCalls = loadedCases.slice(0, 5).map((item) =>
-          axios.get<CaseTimelineEvent[]>(`/api/patient/cases/${item.id}/timeline/`, { headers: authHeaders })
+          axios.get<CaseTimelineEvent[]>(`/patient/cases/${item.id}/timeline/`, { headers: authHeaders })
             .then((res) => ({ caseId: item.id, events: Array.isArray(res.data) ? res.data : [] }))
             .catch(() => ({ caseId: item.id, events: [] }))
         );
@@ -185,7 +185,7 @@ const PatientDashboard: React.FC = () => {
 
   const markNotificationRead = async (id: number) => {
     if (!token) return;
-    await axios.post(`/api/notifications/${id}/read/`, {}, { headers: authHeaders });
+    await axios.post(`/notifications/${id}/read/`, {}, { headers: authHeaders });
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
   };
 

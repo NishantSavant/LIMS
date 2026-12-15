@@ -49,7 +49,7 @@ const fetchDoctors = useCallback(async (authToken: string | null) => {
  if (!authToken) return;
  try {
  // NEW ENDPOINT
- const res = await axios.get('/api/available-doctors/', {
+ const res = await axios.get('/available-doctors/', {
  headers: { Authorization: `Bearer ${authToken}` },
  });
  setDoctors(res.data);
@@ -64,7 +64,7 @@ const checkAvailability = useCallback(async () => {
  
  try {
  const res = await axios.get(
- `/api/appointments/availability/?doctor_id=${selectedDoctor}&date=${selectedDate}`,
+ `/appointments/availability/?doctor_id=${selectedDoctor}&date=${selectedDate}`,
  { headers: { Authorization: `Bearer ${token}` } }
  );
  
@@ -89,7 +89,7 @@ const checkAvailability = useCallback(async () => {
  const fetchLabs = useCallback(async (authToken: string | null) => {
  if (!authToken) return;
  try {
- const res = await axios.get('/api/labs-available/', {
+ const res = await axios.get('/labs-available/', {
  headers: { Authorization: `Bearer ${authToken}` },
  });
  setLabs(res.data);
@@ -125,7 +125,7 @@ const handleSubmit = useCallback(async (e: React.FormEvent) => {
  // NEW ENDPOINT: date_time format
  const dateTimeStr = `${selectedDate}T${selectedTime.split(' ')[0]}:00`;
  
- await axios.post('/api/book-appointment/', {
+ await axios.post('/book-appointment/', {
  doctor: selectedDoctor, // Doctor ID
  date_time: dateTimeStr,
  date: selectedDate,
@@ -136,7 +136,7 @@ const handleSubmit = useCallback(async (e: React.FormEvent) => {
  alert('Doctor appointment booked successfully!');
  } else if (type === 'lab' && selectedLab > 0) {
  // Keep lab booking as-is (your existing flow)
- await axios.post('/api/patient/lab-request/', {
+ await axios.post('/patient/lab-request/', {
  lab_id: selectedLab,
  date: selectedDate,
  time_slot: selectedTime,

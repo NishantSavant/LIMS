@@ -85,11 +85,11 @@ const PatientAppointments: React.FC = () => {
       setLoading(true);
       const [doctorRes, labRes] = await Promise.all([
         axios.get<AppointmentRequest[]>(
-          '/api/patient/appointment-requests/',
+          '/patient/appointment-requests/',
           { headers: { Authorization: `Bearer ${token}` } }
         ),
         axios.get<LabAppointmentRequest[]>(
-          '/api/patient/lab-requests/',
+          '/patient/lab-requests/',
           { headers: { Authorization: `Bearer ${token}` } }
         ),
       ]);
@@ -112,7 +112,7 @@ const PatientAppointments: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       await axios.post(
-        `/api/appointments/${id}/cancel/`,
+        `/appointments/${id}/cancel/`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -135,7 +135,7 @@ const PatientAppointments: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       await axios.patch(
-        `/api/appointments/${appt.id}/reschedule/`,
+        `/appointments/${appt.id}/reschedule/`,
         { date: newDate, time_slot: newTime },
         { headers: { Authorization: `Bearer ${token}` } }
       );

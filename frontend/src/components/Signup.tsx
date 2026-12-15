@@ -48,7 +48,7 @@ const Signup: React.FC = () => {
 const sendOTP = async () => {
 
     await axios.post(
-      '/api/send-otp/',
+      '/send-otp/',
 
       {
         email: email
@@ -62,7 +62,7 @@ const sendOTP = async () => {
   const verifyOTP = async () => {
     try{
     const response = await axios.post(
-      '/api/verify-otp/',
+      '/verify-otp/',
       {
         email: email,
         otp: otpInput
@@ -162,7 +162,7 @@ const sendOTP = async () => {
       }
 
 
-      await axios.post('/api/register/', payload);
+      await axios.post('/register/', payload);
       alert('Account created! You can now log in.');
       navigate('/login', { replace: true });
     } catch (error: any) {

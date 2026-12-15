@@ -44,7 +44,7 @@ const LabReportsList: React.FC = () => {
     const loadReports = async () => {
       setLoading(true);
       try {
-        const res = await axios.get<LabReport[]>('/api/reports/', {
+        const res = await axios.get<LabReport[]>('/reports/', {
           headers: { Authorization: `Bearer ${token}` },
         });
         setReports(Array.isArray(res.data) ? res.data : []);
@@ -65,7 +65,7 @@ const LabReportsList: React.FC = () => {
     setSelectedPatientProfile(null);
     try {
       const res = await axios.get(
-        `/api/lab/patient/${encodeURIComponent(patientUniqueId)}/profile/`,
+        `/lab/patient/${encodeURIComponent(patientUniqueId)}/profile/`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setSelectedPatientProfile(res.data || null);

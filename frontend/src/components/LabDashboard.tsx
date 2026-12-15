@@ -58,10 +58,10 @@ const LabDashboard: React.FC<LabDashboardProps> = () => {
 
     try {
       const [statsRes, pendingRes, historyRes, notifRes] = await Promise.all([
-        axios.get<LabStats>('/api/lab/stats/', { headers: authHeaders }),
-        axios.get<Sample[]>('/api/lab/pending-samples/', { headers: authHeaders }),
-        axios.get<Sample[]>('/api/lab/sample-history/', { headers: authHeaders }),
-        axios.get<NotificationItem[]>('/api/notifications/', { headers: authHeaders }),
+        axios.get<LabStats>('/lab/stats/', { headers: authHeaders }),
+        axios.get<Sample[]>('/lab/pending-samples/', { headers: authHeaders }),
+        axios.get<Sample[]>('/lab/sample-history/', { headers: authHeaders }),
+        axios.get<NotificationItem[]>('/notifications/', { headers: authHeaders }),
       ]);
 
       setStats({
@@ -87,7 +87,7 @@ const LabDashboard: React.FC<LabDashboardProps> = () => {
 
   const markNotificationRead = async (id: number) => {
     if (!token) return;
-    await axios.post(`/api/notifications/${id}/read/`, {}, { headers: authHeaders });
+    await axios.post(`/notifications/${id}/read/`, {}, { headers: authHeaders });
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
   };
 

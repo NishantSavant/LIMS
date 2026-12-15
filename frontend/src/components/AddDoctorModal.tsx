@@ -22,7 +22,7 @@ const AddDoctorModal: React.FC = () => {
       const token = localStorage.getItem('token');
       // Line 32 - FIXED
 await axios.post(
-  '/api/doctor/patient-request/',
+  '/doctor/patient-request/',
   { doctor_id: doctorId },
   { headers: { Authorization: `Bearer ${token}` } }
 );

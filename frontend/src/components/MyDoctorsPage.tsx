@@ -18,7 +18,7 @@ const MyDoctorsPage: React.FC<MyDoctorsPageProps> = ({ profile }) => {
   // Add useEffect
   useEffect(() => {
   const token = localStorage.getItem('token');
-  axios.get('/api/patient/my-doctors/', {
+  axios.get('/patient/my-doctors/', {
     headers: { Authorization: `Bearer ${token}` }
   }).then(res => setMyDoctors(res.data));
 }, []);
@@ -30,7 +30,7 @@ const MyDoctorsPage: React.FC<MyDoctorsPageProps> = ({ profile }) => {
     setShowDoctorProfileModal(true);
     setSelectedDoctorProfile(null);
     try {
-      const res = await axios.get(`/api/patient/doctor/${encodeURIComponent(doctorId)}/profile/`, {
+      const res = await axios.get(`/patient/doctor/${encodeURIComponent(doctorId)}/profile/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setSelectedDoctorProfile(res.data || null);

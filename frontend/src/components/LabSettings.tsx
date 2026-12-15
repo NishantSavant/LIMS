@@ -29,7 +29,7 @@ const LabSettings: React.FC = () => {
     }
 
     axios
-      .get<LabProfile>('/api/lab/profile/', {
+      .get<LabProfile>('/lab/profile/', {
         headers: { Authorization: `Bearer ${token}` },
       })
       .then((res) => {
@@ -53,7 +53,7 @@ const LabSettings: React.FC = () => {
     if (!token) return;
     setSaving(true);
     try {
-      await axios.put('/api/lab/profile/', form, {
+      await axios.put('/lab/profile/', form, {
         headers: { Authorization: `Bearer ${token}` },
       });
     } finally {

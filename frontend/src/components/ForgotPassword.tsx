@@ -13,7 +13,7 @@ const ForgotPassword: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await axios.post('/api/password-reset/', { email });
+      await axios.post('/password-reset/', { email });
       setSubmitted(true);
     } catch (requestError: any) {
       setError(requestError.response?.data?.detail || 'Unable to request a password reset. Please try again.');
