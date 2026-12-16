@@ -1510,51 +1510,51 @@ def lab_patient_case_report_requests(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def send_otp(request):
+    email = (request.data.get('email') or '').strip().lower()
+    if not email:
+        return Response(
+            {"success": False, "message": "Email is required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
-    email = request.data.get('email')
-
-    latest = EmailOTP.objects.filter(
-        email=email
-    ).order_by('-created_at').first()
+    latest = EmailOTP.objects.filter(email=email).order_by('-created_at').first()
 
     # Resend cooldown = 1 minute
     if latest:
-        seconds_since_last = (
-            timezone.now() - latest.created_at
-        ).total_seconds()
-
+        seconds_since_last = (timezone.now() - latest.created_at).total_seconds()
         if seconds_since_last < 60:
             return Response({
                 "success": False,
                 "message": "Please wait before requesting another OTP",
-                "seconds_remaining": int(60 - seconds_since_last)
+                "seconds_remaining": int(60 - seconds_since_last),
             })
-
-    # Invalidate old OTP
-    EmailOTP.objects.filter(email=email).delete()
 
     otp = str(random.randint(100000, 999999))
 
-    EmailOTP.objects.create(
-        email=email,
-        otp=otp
-    )
+    try:
+        send_mail(
+            subject='LIMS Email Verification',
+            message=f'Your OTP is: {otp}\n\nThis OTP is valid for 5 minutes.',
+            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', None) or getattr(settings, 'EMAIL_HOST_USER', None),
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except Exception as exc:
+        logging.exception("Failed to send OTP email to %s", email)
+        return Response(
+            {"success": False, "message": "Unable to send OTP email right now."},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
 
-    # Send email here
+    # Replace old OTPs only after email send succeeds
+    EmailOTP.objects.filter(email=email).delete()
+    EmailOTP.objects.create(email=email, otp=otp)
 
-    send_mail(
-    subject='LIMS Email Verification',
-    message=f'Your OTP is: {otp}\n\nThis OTP is valid for 5 minutes.',
-    from_email=settings.EMAIL_HOST_USER,
-    recipient_list=[email],
-    fail_silently=False
-)
     return Response({
         "success": True,
         "resend_after": 60,
-        "expires_after": 300
+        "expires_after": 300,
     })
-
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def verify_otp(request):
