@@ -19,6 +19,9 @@ from datetime import date, timedelta, datetime
 import logging
 import random
 from django.core.mail import send_mail
+import json
+import os
+import urllib.request
 
 logger = logging.getLogger(__name__)
 
@@ -1507,6 +1510,33 @@ def lab_patient_case_report_requests(request):
 
 
 
+def send_otp_via_resend(to_email: str, otp: str) -> None:
+    api_key = getattr(settings, "RESEND_API_KEY", "") or os.environ.get("RESEND_API_KEY", "")
+    from_email = getattr(settings, "EMAIL_FROM", "") or os.environ.get("EMAIL_FROM", "onboarding@resend.dev")
+    if not api_key:
+        raise RuntimeError("RESEND_API_KEY is not configured")
+
+    payload = json.dumps({
+        "from": from_email,
+        "to": [to_email],
+        "subject": "LIMS Email Verification",
+        "text": f"Your OTP is: {otp}\n\nThis OTP is valid for 5 minutes.",
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        if resp.status not in (200, 201, 202):
+            raise RuntimeError(f"Resend API returned status {resp.status}")
+
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def send_otp(request):
@@ -1532,14 +1562,8 @@ def send_otp(request):
     otp = str(random.randint(100000, 999999))
 
     try:
-        send_mail(
-            subject='LIMS Email Verification',
-            message=f'Your OTP is: {otp}\n\nThis OTP is valid for 5 minutes.',
-            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', None) or getattr(settings, 'EMAIL_HOST_USER', None),
-            recipient_list=[email],
-            fail_silently=False,
-        )
-    except Exception as exc:
+        send_otp_via_resend(email, otp)
+    except Exception:
         logging.exception("Failed to send OTP email to %s", email)
         return Response(
             {"success": False, "message": "Unable to send OTP email right now."},
@@ -1555,6 +1579,7 @@ def send_otp(request):
         "resend_after": 60,
         "expires_after": 300,
     })
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def verify_otp(request):
