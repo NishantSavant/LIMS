@@ -22,6 +22,7 @@ from django.core.mail import send_mail
 import json
 import os
 import urllib.request
+import urllib.error
 
 logger = logging.getLogger(__name__)
 
@@ -1536,6 +1537,19 @@ def send_otp_via_resend(to_email: str, otp: str) -> None:
         if resp.status not in (200, 201, 202):
             raise RuntimeError(f"Resend API returned status {resp.status}")
 
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.read()
+    
+        except urllib.error.HTTPError as e:
+            error_body = e.read().decode("utf-8", errors="replace")
+            logging.error(
+                "Resend API error: HTTP %s | %s",
+                e.code,
+                error_body
+            )
+            raise
+
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
@@ -1579,6 +1593,8 @@ def send_otp(request):
         "resend_after": 60,
         "expires_after": 300,
     })
+
+    
 
 @api_view(['POST'])
 @permission_classes([AllowAny])
