@@ -1511,9 +1511,11 @@ def lab_patient_case_report_requests(request):
 
 
 
+
 def send_otp_via_resend(to_email: str, otp: str) -> None:
     api_key = getattr(settings, "RESEND_API_KEY", "") or os.environ.get("RESEND_API_KEY", "")
     from_email = getattr(settings, "EMAIL_FROM", "") or os.environ.get("EMAIL_FROM", "onboarding@resend.dev")
+
     if not api_key:
         raise RuntimeError("RESEND_API_KEY is not configured")
 
@@ -1533,22 +1535,19 @@ def send_otp_via_resend(to_email: str, otp: str) -> None:
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        if resp.status not in (200, 201, 202):
-            raise RuntimeError(f"Resend API returned status {resp.status}")
 
-        try:
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                return resp.read()
-    
-        except urllib.error.HTTPError as e:
-            error_body = e.read().decode("utf-8", errors="replace")
-            logging.error(
-                "Resend API error: HTTP %s | %s",
-                e.code,
-                error_body
-            )
-            raise
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return resp.read()
+
+    except urllib.error.HTTPError as e:
+        error_body = e.read().decode("utf-8", errors="replace")
+        logging.error(
+            "Resend API error: HTTP %s | %s",
+            e.code,
+            error_body
+        )
+        raise
 
 
 @api_view(['POST'])
