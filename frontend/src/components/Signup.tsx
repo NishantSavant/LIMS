@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
@@ -21,12 +21,9 @@ const Signup: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Step 2: role + phone + otp
+  // Step 2: role and profile details
   const [role, setRole] = useState('');
   const [phone, setPhone] = useState('');
-  const [otpVerified, setOtpVerified] = useState(false);
-  const [otpInput, setOtpInput] = useState('');
-  const [secondsLeft, setSecondsLeft] = useState(0);
 
   // Step 3: role specific
   const [address, setAddress] = useState('');
@@ -45,53 +42,9 @@ const Signup: React.FC = () => {
 
   const fullName = useMemo(() => [firstName, middleName, lastName].filter(Boolean).join(' '), [firstName, middleName, lastName]);
 
-const sendOTP = async () => {
-
-    await axios.post(
-      '/send-otp/',
-
-      {
-        email: email
-      }
-    );
-
-    alert("OTP Sent");
-    setSecondsLeft(60);
-  };
-
-  const verifyOTP = async () => {
-    try{
-    const response = await axios.post(
-      '/verify-otp/',
-      {
-        email: email,
-        otp: otpInput
-      }
-    );
-
-    if(response.data.success){
-
-      alert("OTP Verified");
-      setOtpVerified(true);
-  
-    } else {
-
-      alert("Invalid OTP");
-      return;
-
-    }
-  } catch(error){
-
-    alert("OTP Verification Failed");
-    return;
-
-  }
-  };
-  
-
   const goNext = () => {
     if (step === 1) {
-      if (!firstName || !lastName || !phone || !password || !confirmPassword) {
+      if (!firstName || !lastName || !email || !phone || !password || !confirmPassword) {
         alert('Please complete all required fields');
         return;
       }
@@ -119,10 +72,6 @@ const sendOTP = async () => {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!otpVerified) {
-    alert("Please verify your OTP before registering.");
-    return;
-  }
     setLoading(true);
     try {
       const payload: Record<string, any> = {
@@ -166,21 +115,19 @@ const sendOTP = async () => {
       alert('Account created! You can now log in.');
       navigate('/login', { replace: true });
     } catch (error: any) {
-      alert(error.response?.data?.detail || 'Signup failed. Check your details and try again.');
+      const responseData = error.response?.data;
+      const errorMessage = responseData?.detail
+        || (responseData && typeof responseData === 'object'
+          ? Object.entries(responseData)
+              .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(' ') : messages}`)
+              .join('\n')
+          : error.message)
+        || 'Signup failed. Check your details and try again.';
+      alert(errorMessage);
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-  if (secondsLeft <= 0) return;
-
-  const timer = setInterval(() => {
-    setSecondsLeft(prev => prev - 1);
-  }, 1000);
-
-  return () => clearInterval(timer);
-}, [secondsLeft]);
 
   return (
     <div className="signup-root">
@@ -195,7 +142,7 @@ const sendOTP = async () => {
           <div className="signup-steps">
             <div className={`signup-step ${step >= 1 ? 'active' : ''}`}>1. Identity</div>
             <div className={`signup-step ${step >= 2 ? 'active' : ''}`}>2. Profile</div>
-            <div className={`signup-step ${step >= 3 ? 'active' : ''}`}>3. Verification</div>
+            <div className={`signup-step ${step >= 3 ? 'active' : ''}`}>3. Account</div>
           </div>
         </div>
 
@@ -220,6 +167,10 @@ const sendOTP = async () => {
                   <div>
                     <label>Phone number</label>
                     <input value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                  </div>
+                  <div>
+                    <label>Email address</label>
+                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
                   </div>
                   <div>
                     <label>Password</label>
@@ -363,37 +314,8 @@ const sendOTP = async () => {
 
             {step === 3 && (
               <>
-              <h3>Verify Your Email</h3>
-                <div className="signup-grid">
-                  <div>
-                    <label>Email</label>
-                    <input
-                          type="email"
-                          value={email}
-                          onChange={(e) => {
-                              setEmail(e.target.value);
-                              setOtpVerified(false);
-                          }}
-                          required
-                        />
-                  </div>
-                </div>  
-              
-                <div className="signup-otp">
-                    <button
-                       type="button"
-                      disabled={secondsLeft > 0}
-                      onClick={sendOTP}
-                    >
-                      {secondsLeft > 0
-                        ? `Resend OTP in ${secondsLeft}s`
-                        : "Send OTP"}
-                    </button>                  
-                  <div className="signup-otp-row">
-                    <input placeholder="Enter OTP" value={otpInput} onChange={(e) => setOtpInput(e.target.value)} />
-                    <button type="button" className="signup-button subtle" onClick={verifyOTP}>Verify</button>
-                  </div>
-                </div>
+                <h3>Create your account</h3>
+                <p>Your account will be registered with <strong>{email}</strong>.</p>
               </>
             )}
 
@@ -410,7 +332,7 @@ const sendOTP = async () => {
               {step === 3 && (
                 <button
                     type="submit"
-                    disabled={!otpVerified || loading}
+                    disabled={loading}
                   >
                     {loading ? 'Creating...' : 'Create account'}
                 </button>
